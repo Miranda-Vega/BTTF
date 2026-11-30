@@ -23,34 +23,40 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[0]: "KEY0"
+  ui[1]: "KEY1"
 
-  # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
 
-  # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
+  # BCD
+  uo[0]: "BCD0"
+  uo[1]: "BCD1"
+  uo[2]: "BCD2"
+  uo[3]: "BCD3"
+  # ENABLE TRANSISTORS
+
+  uo[4]: "ENABLE0"
+  uo[5]: "ENABLE1"
+  uo[6]: "ENABLE2"
+  uo[7]: "ENABLE3"
+  uo[8]: "ENABLE4"
+  uo[9]: "ENABLE5"
+  uo[10]: "ENABLE6"
+  uo[11]: "ENABLE7"
+  uo[12]: "ENABLE8"
+  uo[13]: "ENABLE9"
+  uo[14]: "ENABLE10"
+  # ALPHA_SEG0
+  uo[14]: "ALPHA_SEG0"
+  uo[16]: "ALPHA_SEG1"
+  uo[17]: "ALPHA_SEG2"
+  uo[18]: "ALPHA_SEG3"
+  uo[19]: "ALPHA_SEG4"
+  uo[20]: "ALPHA_SEG5"
+
+    # ALPHA_ENABLE
+  uo[21]: "ALPHA_EN0"
+  uo[22]: "ALPHA_EN1"
+
 
 # Do not change!
 yaml_version: 6
