@@ -27,36 +27,28 @@ pinout:
   ui[1]: "KEY1"
 
 
-  # BCD
-  uo[0]: "BCD0"
-  uo[1]: "BCD1"
-  uo[2]: "BCD2"
-  uo[3]: "BCD3"
-  # ENABLE TRANSISTORS
+ # Outputs
 
-  uo[4]: "ENABLE0"
-  uo[5]: "ENABLE1"
-  uo[6]: "ENABLE2"
-  uo[7]: "ENABLE3"
-  uo[8]: "ENABLE4"
-  uo[9]: "ENABLE5"
-  uo[10]: "ENABLE6"
-  uo[11]: "ENABLE7"
-  uo[12]: "ENABLE8"
-  uo[13]: "ENABLE9"
-  uo[14]: "ENABLE10"
-  # ALPHA_SEG0
-  uo[14]: "ALPHA_SEG0"
-  uo[16]: "ALPHA_SEG1"
-  uo[17]: "ALPHA_SEG2"
-  uo[18]: "ALPHA_SEG3"
-  uo[19]: "ALPHA_SEG4"
-  uo[20]: "ALPHA_SEG5"
+uo[0]: "BCD0"
+uo[1]: "BCD1"
+uo[2]: "BCD2"
+uo[3]: "BCD3"
 
-    # ALPHA_ENABLE
-  uo[21]: "ALPHA_EN0"
-  uo[22]: "ALPHA_EN1"
+uo[4]: "DIGIT_A0"
+uo[5]: "DIGIT_A1"
+uo[6]: "DIGIT_A2"
+uo[7]: "DIGIT_A3"
 
+# Bidirectional pins
+
+uio[0]: "ALPHA_L"
+uio[1]: "ALPHA_G"
+uio[2]: "ALPHA_F"
+uio[3]: "ALPHA_E"
+uio[4]: "ALPHA_D"
+uio[5]: "ALPHA_A"
+uio[6]: "ALPHA_COM1"
+uio[7]: "ALPHA_COM2"
 
 # Do not change!
 yaml_version: 6
