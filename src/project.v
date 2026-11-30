@@ -1,182 +1,201 @@
 `default_nettype none
 
-module tt_um_bttf (
-    input CLOCK_50,
-    input [1:0] ui_in,    // Dedicated inputs
 
-    output reg [3:0] uo_out,   // Dedicated outputs//BCD,
-    output reg [10:0] uo_out,   // Dedicated outputs//ENABLE,
-    // Display alfanumerico CT   // Orden: A, D, E, F, G, L
-    output reg [5:0] uo_out,   // Dedicated outputs//ALPHA_SEG,
-    // ALPHA_EN[0] = COM1    // ALPHA_EN[1] = COM2
-    output reg [1:0] uo_out,   // Dedicated outputs//ALPHA_EN
+`default_nettype none
+
+module tt_um_bttf (
+    input  wire [7:0] ui_in,
+    output wire [7:0] uo_out,
+
+    input  wire [7:0] uio_in,
+    output wire [7:0] uio_out,
+    output wire [7:0] uio_oe,
+
+    input  wire ena,
+    input  wire clk,
+    input  wire rst_n
 );
 
-    parameter DIVISOR = 50000;
+    // =================================================
+    // PARAMETROS
+    // Reloj de entrada: 50 MHz
+    // =================================================
 
-    reg [15:0] contador = 0;
+    parameter integer DIVISOR   = 50000;
+    parameter integer DIV_ALPHA = 25000;
 
-    reg [3:0] seleccion = 0;
+    // =================================================
+    // REGISTROS INTERNOS
+    // =================================================
 
-    // Contador para display alfanumerico
-    parameter DIV_ALPHA = 25000;
+    reg [31:0] contador;
+    reg [3:0] seleccion;
 
-    reg [14:0] contador_alpha = 0;
+    reg [31:0] contador_alpha;
+    reg digito_alpha;
 
-    reg digito_alpha = 0;
+    // Salidas internas
+    reg [3:0] bcd;
+    reg [3:0] digit_addr;
 
+    reg [5:0] alpha_seg;
+    reg [1:0] alpha_en;
 
-    // Reloj y seleccion de los 11 displays
-    always @(posedge CLOCK_50) begin
+    // =================================================
+    // MAPEO DE LOS 16 PINES DE SALIDA
+    // =================================================
 
-        if (KEY[0] == 1'b0) begin
-            contador <= 0;
-            seleccion <= 0;
+    // uo_out[3:0] = BCD
+    // uo_out[7:4] = direccion del 74HC154
+
+    assign uo_out = {
+        digit_addr,
+        bcd
+    };
+
+    // uio_out[5:0] = segmentos A,D,E,F,G,L
+    // uio_out[7:6] = habilitacion COM1, COM2
+
+    assign uio_out = {
+        alpha_en,
+        alpha_seg
+    };
+
+    // Los ocho pines bidireccionales
+    // se configuran permanentemente como salidas
+
+    assign uio_oe = 8'b11111111;
+
+    // =================================================
+    // FSM / CONTADOR DE SELECCION DE LOS 11 DISPLAYS
+    // =================================================
+
+    always @(posedge clk) begin
+
+        if (!rst_n) begin
+
+            contador  <= 32'd0;
+            seleccion <= 4'd0;
 
         end
-        else if (contador == DIVISOR-1) begin
-            contador <= 0;
+        else if (ena) begin
 
-            if (seleccion == 10)
-                seleccion <= 0;
-            else
-                seleccion <= seleccion + 1;
+            if (contador >= DIVISOR - 1) begin
 
-        end
-        else begin
-            contador <= contador + 1;
+                contador <= 32'd0;
+
+                if (seleccion == 4'd10)
+                    seleccion <= 4'd0;
+                else
+                    seleccion <= seleccion + 1'b1;
+
+            end
+            else begin
+
+                contador <= contador + 1'b1;
+
+            end
+
         end
 
     end
 
-
-    // Multiplexacion de los 11 displays
-    // Anodo comun, ENABLE activo en bajo
+    // =================================================
+    // GENERACION BCD Y DIRECCION DEL 74HC154
+    // =================================================
 
     always @(*) begin
 
-        ENABLE = 11'b11111111111;
+        bcd        = 4'b0000;
+        digit_addr = seleccion;
 
         case (seleccion)
 
-            0: begin
-                BCD = 4'b0000;
-                ENABLE[10] = 1'b0;
-            end
-
-            1: begin
-                BCD = 4'b0010;
-                ENABLE[9] = 1'b0;
-            end
-
-            2: begin
-                BCD = 4'b0110;
-                ENABLE[8] = 1'b0;
-            end
-
-            3: begin
-                BCD = 4'b0001;
-                ENABLE[7] = 1'b0;
-            end
-
-            4: begin
-                BCD = 4'b1001;
-                ENABLE[6] = 1'b0;
-            end
-
-            5: begin
-                BCD = 4'b1000;
-                ENABLE[5] = 1'b0;
-            end
-
-            6: begin
-                BCD = 4'b0101;
-                ENABLE[4] = 1'b0;
-            end
-
-            7: begin
-                BCD = 4'b0000;
-                ENABLE[3] = 1'b0;
-            end
-
-            8: begin
-                BCD = 4'b1001;
-                ENABLE[2] = 1'b0;
-            end
-
-            9: begin
-                BCD = 4'b0000;
-                ENABLE[1] = 1'b0;
-            end
-
-            10: begin
-                BCD = 4'b0000;
-                ENABLE[0] = 1'b0;
-            end
+            4'd0:  bcd = 4'b0000;
+            4'd1:  bcd = 4'b0010;
+            4'd2:  bcd = 4'b0110;
+            4'd3:  bcd = 4'b0001;
+            4'd4:  bcd = 4'b1001;
+            4'd5:  bcd = 4'b1000;
+            4'd6:  bcd = 4'b0101;
+            4'd7:  bcd = 4'b0000;
+            4'd8:  bcd = 4'b1001;
+            4'd9:  bcd = 4'b0000;
+            4'd10: bcd = 4'b0000;
 
             default: begin
-                BCD = 4'b0000;
+                bcd        = 4'b0000;
+                digit_addr = 4'd0;
             end
 
         endcase
 
     end
 
+    // =================================================
+    // MULTIPLEXACION DISPLAY ALFANUMERICO CT
+    // =================================================
 
-    // Multiplexacion del display alfanumerico
-    // Frecuencia de cambio: 1000 Hz
+    always @(posedge clk) begin
 
-    always @(posedge CLOCK_50) begin
+        if (!rst_n) begin
 
-        if (KEY[0] == 1'b0) begin
-            contador_alpha <= 0;
-            digito_alpha <= 0;
-
-        end
-        else if (contador_alpha == DIV_ALPHA-1) begin
-            contador_alpha <= 0;
-            digito_alpha <= ~digito_alpha;
+            contador_alpha <= 32'd0;
+            digito_alpha   <= 1'b0;
 
         end
-        else begin
-            contador_alpha <= contador_alpha + 1;
+        else if (ena) begin
+
+            if (contador_alpha >= DIV_ALPHA - 1) begin
+
+                contador_alpha <= 32'd0;
+                digito_alpha   <= ~digito_alpha;
+
+            end
+            else begin
+
+                contador_alpha <= contador_alpha + 1'b1;
+
+            end
+
         end
 
     end
 
-
-    // Mostrar C y T permanentemente
-    // Anodo comun: segmentos activos en bajo
+    // =================================================
+    // GENERACION DE SEGMENTOS C Y T
     // Orden: A, D, E, F, G, L
+    // Anodo comun: segmentos activos en bajo
+    // =================================================
 
     always @(*) begin
 
-        // Apagar todos los segmentos
-        ALPHA_SEG = 6'b111111;
-
-        // Apagar ambos digitos
-        ALPHA_EN = 2'b11;
+        alpha_seg = 6'b111111;
+        alpha_en  = 2'b11;
 
         if (digito_alpha == 1'b0) begin
 
-            // DIGITO 1: LETRA C
-            ALPHA_SEG = 6'b000011;
+            // LETRA C
+            alpha_seg = 6'b000011;
 
-            // Activar COM1
-            ALPHA_EN = 2'b10;
+            // COM1 activo en bajo
+            alpha_en = 2'b10;
 
         end
         else begin
 
-            // DIGITO 2: LETRA T
-            ALPHA_SEG = 6'b011100;
+            // LETRA T
+            alpha_seg = 6'b011100;
 
-            // Activar COM2
-            ALPHA_EN = 2'b01;
+            // COM2 activo en bajo
+            alpha_en = 2'b01;
 
         end
 
     end
 
 endmodule
+
+`default_nettype wire
+
 
