@@ -2,18 +2,14 @@
 
 module tt_um_bttf (
     input CLOCK_50,
-    input [1:0] KEY,
+    input [1:0] ui_in,    // Dedicated inputs
 
-    output reg [3:0] BCD,
-    output reg [10:0] ENABLE,
-
-    // Display alfanumerico CT
-    // Orden: A, D, E, F, G, L
-    output reg [5:0] ALPHA_SEG,
-
-    // ALPHA_EN[0] = COM1
-    // ALPHA_EN[1] = COM2
-    output reg [1:0] ALPHA_EN
+    output reg [3:0] uo_out,   // Dedicated outputs//BCD,
+    output reg [10:0] uo_out,   // Dedicated outputs//ENABLE,
+    // Display alfanumerico CT   // Orden: A, D, E, F, G, L
+    output reg [5:0] uo_out,   // Dedicated outputs//ALPHA_SEG,
+    // ALPHA_EN[0] = COM1    // ALPHA_EN[1] = COM2
+    output reg [1:0] uo_out,   // Dedicated outputs//ALPHA_EN
 );
 
     parameter DIVISOR = 50000;
