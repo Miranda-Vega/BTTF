@@ -5,7 +5,7 @@
 
 `default_nettype none
 
-module multiplex (
+module tt_um_bttf (
     input CLOCK_50,
     input [1:0] KEY,
 
